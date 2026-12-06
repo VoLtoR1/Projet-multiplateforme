@@ -21,10 +21,35 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
 
   Widget _construire_graphique(Map<String, double> anneestemp) {
     final spots = anneestemp.entries.map((e) => FlSpot(double.parse(e.key), e.value)).toList();
+
+    final mx = spots.map((p) => p.x).reduce((a, b) => a + b) / spots.length;
+    final my = spots.map((p) => p.y).reduce((a, b) => a + b) / spots.length;
+
+    var num_ = 0.0;
+    var den = 0.0;
+    for (final p in spots) {
+      num_ += (p.x - mx) * (p.y - my);
+      den += (p.x - mx) * (p.x - mx);
+    }
+    final pente = num_ / den;      // °C par an
+    final b = my - pente * mx;
+    final parDecennie = pente * 10; // °C par décennie
+
+    final tendance = [
+      FlSpot(spots.first.x, pente * spots.first.x + b),
+      FlSpot(spots.last.x, pente * spots.last.x + b),
+    ];
+
     return Padding(
     padding: const EdgeInsets.fromLTRB(8, 24, 24, 12),
-    child: 
-      LineChart(
+    child:Column(
+      children: [
+      Text(
+        'Tendance : ${parDecennie.toStringAsFixed(2)} °C par décennie',
+        style: const TextStyle(fontSize: 12, color: Colors.red),
+      ),
+      Expanded(
+        child: LineChart(
         LineChartData(
           gridData: const FlGridData(show: false),
           minX: double.parse(anneestemp.keys.first),
@@ -37,6 +62,13 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
               isCurved: true,
               barWidth: 2,
               color: Colors.blue,
+              dotData: FlDotData(show: false),
+            ),
+            LineChartBarData(
+              spots: tendance,
+              isCurved: false,
+              barWidth: 2,
+              color: Colors.red,
               dotData: FlDotData(show: false),
             )
           ],
@@ -64,47 +96,70 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
           ),
         ),
       )
-    );
+      )
+      
+    ]
+    ));
   }
 
   Widget _construire_cartes(Map<String, double> anneestemp) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(4.0),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 90, // largeur max d'une carte
-        mainAxisExtent: 60,     // hauteur d'une carte
-        crossAxisSpacing: 4,
-        mainAxisSpacing: 4,
-      ),
-      itemCount: anneestemp.length,
-      itemBuilder: (context, index) {
-        final donnes_rechauffement = anneestemp.entries.elementAt(index);
-        return Card(
-          margin: EdgeInsets.zero,
-          color: Colors.blue[100],
-          child: Padding(
+    final temp_10_premiere = anneestemp.values.take(10).fold<double>(0, (a, b) => a + b)/10;
+    final temp_10_derniere = anneestemp.values.toList().reversed.take(10).fold<double>(0, (a, b) => a + b)/10;
+    final ecart = temp_10_derniere - temp_10_premiere;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(
+            'Moyenne sur les dix premières années : ${temp_10_premiere.toStringAsFixed(2)} °C\n'
+            'Moyenne sur les dix dernières années : ${temp_10_derniere.toStringAsFixed(2)} °C\n'
+            'Écart : ${ecart.toStringAsFixed(2)} °C',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14),
+          ),
+        ),
+        Expanded(
+          child: GridView.builder(
             padding: const EdgeInsets.all(4.0),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${donnes_rechauffement.key}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 90,
+              mainAxisExtent: 60,
+              crossAxisSpacing: 4,
+              mainAxisSpacing: 4,
+            ),
+            itemCount: anneestemp.length,
+            itemBuilder: (context, index) {
+              final donnes_rechauffement = anneestemp.entries.elementAt(index);
+              return Card(
+                margin: EdgeInsets.zero,
+                color: Colors.blue[100],
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          donnes_rechauffement.key,
+                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        Text(
+                          '${donnes_rechauffement.value.toStringAsFixed(1)} °C',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
                   ),
-                  Text(
-                    '${donnes_rechauffement.value.toStringAsFixed(1)} °C',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ]
-              )
-            )
-          )
-        );
-      }
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
