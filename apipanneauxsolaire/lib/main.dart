@@ -1,8 +1,16 @@
+import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:flutter/material.dart';
 import 'package:apipanneauxsolaire/rechauffementscreen.dart';
+import 'package:apipanneauxsolaire/barre_recherche.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => DonneesRecherche(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -13,6 +21,20 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: RechauffementScreen(),
+      builder: (context, child){
+        return Overlay(
+          initialEntries: [
+            OverlayEntry(
+              builder: (_) => Column(
+                children: [
+                  const BarreVille(),
+                  Expanded(child: child!),
+                ],
+              ) 
+            )
+          ],
+        );
+      }
     );
   }
 }

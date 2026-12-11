@@ -1,6 +1,8 @@
+import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:flutter/material.dart';
 import 'package:apipanneauxsolaire/rechauffement.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:provider/provider.dart';
 
 class RechauffementScreen extends StatefulWidget {
   const RechauffementScreen({super.key});
@@ -9,14 +11,18 @@ class RechauffementScreen extends StatefulWidget {
   State<RechauffementScreen> createState() => _RechauffementScreenState();
 }
 class _RechauffementScreenState extends State<RechauffementScreen> {
-  final _villeController = TextEditingController();
   Future<Rechauffement>? _rechauffement;
   bool _graphique = false;
-  
+  String _derniereVille = '';
+
   @override
-  void dispose() {
-    _villeController.dispose();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ville = context.watch<DonneesRecherche>().villeActuel;
+    if (ville.isNotEmpty && ville != _derniereVille) {
+      _derniereVille = ville;
+      _rechauffement = fetchRechauffement(ville);
+    }
   }
 
   Widget _construire_graphique(Map<String, double> anneestemp) {
@@ -169,6 +175,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(16.0),
+            /*
             child: TextField(
               controller: _villeController,
               decoration: const InputDecoration(
@@ -179,7 +186,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
                   _rechauffement = fetchRechauffement(value);
                 });
               },
-            ),
+            ),*/
           ),
           Expanded(
             child: FutureBuilder<Rechauffement>(
