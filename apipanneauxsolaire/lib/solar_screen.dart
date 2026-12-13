@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:provider/provider.dart';
+import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:apipanneauxsolaire/rechauffement.dart';
 import 'package:apipanneauxsolaire/models/solar_data.dart';
 import 'package:apipanneauxsolaire/solar_service.dart';
@@ -14,29 +16,35 @@ class SolarScreen extends StatefulWidget {
 
 class _SolarScreenState extends State<SolarScreen> {
   final _solarService = SolarService();
-  final _villeController = TextEditingController();
   final _sizeController = TextEditingController(text: '3.0');
 
   bool _inputIsKwc = true; // true = kWc, false = m²
   bool _loading = false;
   String? _error;
   IrradianceSolaire? _irradiance;
+  String _derniereVille = '';
 
   static const _moisLabels = [
     'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'
   ];
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ville = context.watch<DonneesRecherche>().villeActuel;
+    if (ville.isNotEmpty && ville != _derniereVille) {
+      _derniereVille = ville;
+      _rechercher(ville);
+    }
+  }
+
+  @override
   void dispose() {
-    _villeController.dispose();
     _sizeController.dispose();
     super.dispose();
   }
 
-  Future<void> _rechercher() async {
-    final ville = _villeController.text.trim();
-    if (ville.isEmpty) return;
-
+  Future<void> _rechercher(String ville) async {
     setState(() {
       _loading = true;
       _error = null;
@@ -90,18 +98,6 @@ class _SolarScreenState extends State<SolarScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            TextField(
-              controller: _villeController,
-              decoration: InputDecoration(
-                labelText: 'Entrez une ville',
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: _rechercher,
-                ),
-              ),
-              onSubmitted: (_) => _rechercher(),
-            ),
-            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
@@ -164,7 +160,9 @@ class _SolarScreenState extends State<SolarScreen> {
             Text('Erreur : $_error', textAlign: TextAlign.center),
             const SizedBox(height: 8),
             ElevatedButton(
-              onPressed: _rechercher,
+              onPressed: () {
+                if (_derniereVille.isNotEmpty) _rechercher(_derniereVille);
+              },
               child: const Text('Réessayer'),
             ),
           ],
@@ -173,7 +171,7 @@ class _SolarScreenState extends State<SolarScreen> {
     }
     if (result == null) {
       return const Center(
-        child: Text('Choisissez un lieu et une taille d\'installation.'),
+        child: Text('Choisissez un lieu dans la barre ci-dessus.'),
       );
     }
 
