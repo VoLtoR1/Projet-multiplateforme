@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:apipanneauxsolaire/barre_recherche.dart';
-import 'package:apipanneauxsolaire/rechauffementscreen.dart';
-import 'package:apipanneauxsolaire/barre_recherche.dart';
-import 'package:provider/provider.dart';
+import 'package:apipanneauxsolaire/navbar.dart';
 
 void main() {
   runApp(
@@ -22,7 +20,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: RechauffementScreen(),
+      home: const NavigationPrincipale(),
       builder: (context, child){
         return Overlay(
           initialEntries: [
@@ -43,47 +41,3 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class HomeNavigation extends StatefulWidget {
-  const HomeNavigation({super.key});
-
-  @override
-  State<HomeNavigation> createState() => _HomeNavigationState();
-}
-
-class _HomeNavigationState extends State<HomeNavigation> {
-  int _index = 0;
-
-  final _screens = const [
-    RechauffementScreen(),
-    SolarScreen(),
-    RentabiliteScreen(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: _screens,
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.thermostat),
-            label: 'Climat',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.solar_power),
-            label: 'Solaire',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.euro),
-            label: 'Rentabilité',
-          ),
-        ],
-      ),
-    );
-  }
-}
