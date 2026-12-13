@@ -75,12 +75,28 @@ class _SolarScreenState extends State<SolarScreen> {
         _loading = false;
       });
     }
+    _synchroniserProvider();
   }
 
   double get _currentKwc {
     final val = double.tryParse(_sizeController.text.replaceAll(',', '.')) ?? 0;
     if (val <= 0) return 0;
     return _inputIsKwc ? val : surfaceToKwc(val);
+  }
+
+  void _synchroniserProvider() {
+    final kwc = _currentKwc;
+    final prod = (_irradiance != null && kwc > 0)
+        ? calculsProductionSolaire(
+            monthlyDailyIrradiance: _irradiance!.monthlyDailyIrradiance,
+            peakPowerKwc: kwc,
+          ).annualKwh
+        : null;
+
+    context.read<DonneesRecherche>().majProductionSolaire(
+          puissanceKwc: kwc,
+          productionAnnuelleKwh: prod,
+        );
   }
 
   @override
@@ -110,7 +126,7 @@ class _SolarScreenState extends State<SolarScreen> {
                           ? 'Puissance crête (kWc)'
                           : 'Surface de panneaux (m²)',
                     ),
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) { setState(() {}); _synchroniserProvider(); },
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -133,6 +149,7 @@ class _SolarScreenState extends State<SolarScreen> {
                         _sizeController.text = converted.toStringAsFixed(1);
                       }
                     });
+                    _synchroniserProvider();
                   },
                 ),
               ],

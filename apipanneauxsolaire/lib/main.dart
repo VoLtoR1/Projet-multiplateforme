@@ -56,6 +56,7 @@ class _HomeNavigationState extends State<HomeNavigation> {
   final _screens = const [
     RechauffementScreen(),
     SolarScreen(),
+    RentabiliteScreen(),
   ];
 
   @override
@@ -76,6 +77,10 @@ class _HomeNavigationState extends State<HomeNavigation> {
           NavigationDestination(
             icon: Icon(Icons.solar_power),
             label: 'Solaire',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.euro),
+            label: 'Rentabilité',
           ),
         ],
       ),
