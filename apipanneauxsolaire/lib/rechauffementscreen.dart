@@ -4,6 +4,11 @@ import 'package:apipanneauxsolaire/rechauffement.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
 
+Color couleurIndiceprf(double prf) {
+  if (prf >= 20) return Colors.red;
+  if (prf >= 5) return Colors.orange;
+  return Colors.yellow;
+}
 class RechauffementScreen extends StatefulWidget {
   const RechauffementScreen({super.key});
 
@@ -19,9 +24,11 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final ville = context.watch<DonneesRecherche>().villeActuel;
+    final lat = context.watch<DonneesRecherche>().lat;
+    final long = context.watch<DonneesRecherche>().long;
     if (ville.isNotEmpty && ville != _derniereVille) {
       _derniereVille = ville;
-      _rechauffement = fetchRechauffement(ville);
+      _rechauffement = fetchRechauffement(ville, lat, long);
     }
   }
 
@@ -78,6 +85,16 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
               dotData: FlDotData(show: false),
             )
           ],
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipItems: (spots) => spots
+                  .map((s) => LineTooltipItem(
+                        '${s.y.toStringAsFixed(2)} °C',
+                        const TextStyle(color: Colors.blue),
+                      ))
+                  .toList(),
+            ),
+          ),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(),
             rightTitles: const AxisTitles(),
@@ -112,6 +129,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
     final temp_10_premiere = anneestemp.values.take(10).fold<double>(0, (a, b) => a + b)/10;
     final temp_10_derniere = anneestemp.values.toList().reversed.take(10).fold<double>(0, (a, b) => a + b)/10;
     final ecart = temp_10_derniere - temp_10_premiere;
+    final moyenne = temp_10_premiere + ecart/2;
     return Column(
       children: [
         Padding(
@@ -154,6 +172,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
                           '${donnes_rechauffement.value.toStringAsFixed(1)} °C',
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
+                        Icon(Icons.thermostat, size: 16, color: donnes_rechauffement.value <= moyenne? Colors.blue : Colors.red ,)
                       ],
                     ),
                   ),
@@ -173,21 +192,6 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
       appBar : AppBar(title: const Text("Réchauffement climatique")),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            /*
-            child: TextField(
-              controller: _villeController,
-              decoration: const InputDecoration(
-                labelText: 'Entrez une ville',
-              ),
-              onSubmitted: (value) {
-                setState(() {
-                  _rechauffement = fetchRechauffement(value);
-                });
-              },
-            ),*/
-          ),
           Expanded(
             child: FutureBuilder<Rechauffement>(
               future: _rechauffement,

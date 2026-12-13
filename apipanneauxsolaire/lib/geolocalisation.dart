@@ -89,3 +89,4 @@ Future<List<Lieu>> rechercherAdresse(String adresse, {int limite = 1}) async {
 
     return Lieu.fromJson(json);
   }
+

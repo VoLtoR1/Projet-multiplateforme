@@ -30,39 +30,12 @@ class Rechauffement {
     );
   }
 }
-Future<(double,double)> getCoordonnees(String ville) async {
-  final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
-    'q': ville,
-    'format': 'jsonv2',
-    'limit': '1',
-    'accept-language': 'fr',
-  });
-  final reponse = await http.get(
-    uri,
-    headers: kIsWeb
-        ? null
-        : {'User-Agent': 'net.bat_can.projet_panneaux_solaire.map_adresse/1.0'},
-  );
-  if (reponse.statusCode != 200) {
-    throw Exception('Erreur du service nominatim : ${reponse.statusCode}');
-  }
-  final liste = jsonDecode(reponse.body) as List<dynamic>;
-  if (liste.isEmpty) {
-    throw Exception('Aucun résultat pour la ville $ville');
-  }
-  final result = liste.first as Map<String, dynamic>;
-  final lat = double.parse(result['lat'] as String);
-  final lon = double.parse(result['lon'] as String);
-  return (lat, lon);
-}
-
-Future<Rechauffement> fetchRechauffement(String ville) async {  
-  final (lat, lon) = await getCoordonnees(ville);
+Future<Rechauffement> fetchRechauffement(String ville, double lat, double long) async {  
   final uri = Uri.https('power.larc.nasa.gov', '/api/temporal/monthly/point', {
     'parameters': 'T2M',
     'community': 'RE',
     'latitude': '$lat',
-    'longitude': '$lon',
+    'longitude': '$long',
     'start': '1981',
     'end': '2025',
     'format': 'JSON',

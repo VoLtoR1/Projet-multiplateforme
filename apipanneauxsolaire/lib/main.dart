@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:apipanneauxsolaire/rechauffementscreen.dart';
+import 'package:apipanneauxsolaire/barre_recherche.dart';
+import 'package:apipanneauxsolaire/navbar.dart';
 import 'package:provider/provider.dart';
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:apipanneauxsolaire/barre_recherche.dart';
 import 'package:apipanneauxsolaire/rechauffementscreen.dart';
-import 'package:apipanneauxsolaire/barre_recherche.dart';
-import 'package:provider/provider.dart';
+import 'package:apipanneauxsolaire/solar_screen.dart'; // ajuste le chemin si besoin
 
 void main() {
   runApp(
@@ -22,7 +24,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: RechauffementScreen(),
+      home: const NavigationPrincipale(),
       builder: (context, child){
         return Overlay(
           initialEntries: [
