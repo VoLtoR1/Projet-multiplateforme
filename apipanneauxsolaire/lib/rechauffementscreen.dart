@@ -4,11 +4,7 @@ import 'package:apipanneauxsolaire/rechauffement.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
 
-Color couleurIndiceprf(double prf) {
-  if (prf >= 20) return Colors.red;
-  if (prf >= 5) return Colors.orange;
-  return Colors.yellow;
-}
+
 class RechauffementScreen extends StatefulWidget {
   const RechauffementScreen({super.key});
 
@@ -88,10 +84,11 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
               getTooltipItems: (spots) => spots
-                  .map((s) => LineTooltipItem(
+                  .map((s) =>s.barIndex == 0? LineTooltipItem(
                         '${s.y.toStringAsFixed(2)} °C',
                         const TextStyle(color: Colors.blue),
-                      ))
+                      ):null
+                    )
                   .toList(),
             ),
           ),
@@ -166,7 +163,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
                       children: [
                         Text(
                           donnes_rechauffement.key,
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                          style: const TextStyle(fontSize: 12),
                         ),
                         Text(
                           '${donnes_rechauffement.value.toStringAsFixed(1)} °C',
@@ -203,7 +200,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
                   return  Text('Erreur : ${snapshot.error}');
                 }
                 if (!snapshot.hasData) {
-                  return const Text('Aucune donnée disponible');
+                  return const Text('Aucune donnée disponible choisissez un autre lieu');
                 } 
                 
                 final rechauffement = snapshot.data!;

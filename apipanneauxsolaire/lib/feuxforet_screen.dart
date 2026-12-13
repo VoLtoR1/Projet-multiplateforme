@@ -17,6 +17,7 @@ class FeuxForetScreen extends StatefulWidget {
 class _FeuxForetScreenState extends State<FeuxForetScreen> {
   Future<List<Feuxforet>>? _tabfeuxforet;
   DateTimeRange? _periode;
+  Feuxforet? _feuSelectionne;
   String _derniereVille = '';
   double _long = 0.0;
   double _lat = 0.0;
@@ -80,9 +81,27 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
       appBar: AppBar(title: const Text('Feux de forêts')),
       body: _periode == null
           ? Center(
-              child: ElevatedButton(
-                onPressed: _periodeInput,
-                child: const Text('Choisir les dates'),
+              child:
+              Column(
+                children: [
+                  const SizedBox(height: 16),
+                  Text(
+                    'Choisissez une période et le lieu rechercher pour obtenir la carte des feux de forets de la zone'
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _periodeInput,
+                    child: const Text('Choisir les dates'),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: Image.asset(
+                      'images/feuxForet.png',
+                      fit: BoxFit.contain,          // l'image entière, sans déformation
+                      width: double.infinity,
+                    ),
+                  ),
+                ],
               ),
             )
           : Column(
@@ -102,7 +121,11 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
 
                             final feux = snapshot.data ?? [];
                             if (feux.isEmpty) {
-                              return const Center(child: Text('Aucune détection'));
+                              return Row(children: [Center(child: Text('Aucune détection')), Center( child: 
+                              ElevatedButton(
+                                  onPressed: _periodeInput,
+                                  child: const Text('Modifier les dates'),
+                                ),)]);
                             }
                             
                             final parJour = <String, int>{};
@@ -114,16 +137,16 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
 
                             return Column(
                               children: [
+                                ElevatedButton(
+                                  onPressed: _periodeInput,
+                                  child: const Text('Modifier les dates'),
+                                ),
                                 Row(
                                   children: [
-                                    FloatingActionButton.small(
-                                      heroTag: 'retour',
-                                      onPressed: () => _zoomeRecherche(),
-                                      child: const Icon(Icons.arrow_back),
-                                    ),
                                     Expanded( 
                                       child : Card(
                                         elevation: 4,
+                                        color: const Color.fromARGB(255, 189, 61, 52),
                                         shadowColor: Colors.red.withOpacity(0.4),
                                         margin: const EdgeInsets.all(8),
                                         shape: RoundedRectangleBorder(
@@ -139,8 +162,8 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                             child: SingleChildScrollView(
                                               child: Text(
                                                 '${feux.length} détections de feux de forêts ont été relevées à $_derniereVille '
-                                                'dans un périmètre de ${_rayon.round()} km. '
-                                                'La plus intense, de ${plusFort.prf.toStringAsFixed(1)} MW, '
+                                                'dans un périmètre de ${_rayon.round()} km, dans la péridode du ${_periode!.start.toString().split(' ').first}'
+                                                ' à ${_periode!.end.toString().split(' ').first}. La plus intense, de ${plusFort.prf.toStringAsFixed(1)} MW, '
                                                 'date du ${plusFort.date} à '
                                                 '${plusFort.heur.substring(0, 2)} h ${plusFort.heur.substring(2)} UTC. '
                                                 'Le jour le plus actif est le ${jourActif.key}, '
@@ -186,12 +209,10 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                                   child :GestureDetector(
                                                     onTap: () {
                                                       final zoomActuel = _controllerMap.camera.zoom;
-                                                      _controllerMap.move(
-                                                        LatLng(f.latitude, f.longitude),
-                                                        14,
-                                                      );
+                                                      _controllerMap.move(LatLng(f.latitude, f.longitude), 14,);
                                                       setState(() {
                                                         _zommed = true;
+                                                        _feuSelectionne = f;
                                                       });
                                                     },
                                                     child : Icon(
@@ -213,6 +234,41 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                     ],
                                   ),
                                 ),
+                                if (_feuSelectionne != null)
+                                  Card(
+                                    margin: const EdgeInsets.all(8),
+                                    color : Colors.grey,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(12),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.local_fire_department,
+                                            color: couleur(_feuSelectionne!.prf),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Text(
+                                              'Détection du ${(_feuSelectionne!.date)} à '
+                                              '${_feuSelectionne!.heur.substring(0, 2)} h '
+                                              '${_feuSelectionne!.heur.substring(2)} UTC\n'
+                                              'Puissance : ${_feuSelectionne!.prf.toStringAsFixed(1)} MW\n'
+                                              'Position : ${_feuSelectionne!.latitude.toStringAsFixed(4)}, '
+                                              '${_feuSelectionne!.longitude.toStringAsFixed(4)}',
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(Icons.close),
+                                            tooltip: 'Fermer',
+                                            onPressed: () => setState((){
+                                              _zoomeRecherche();
+                                              _feuSelectionne = null;
+                                            }),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                               ],
                             );
                           },

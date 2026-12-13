@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:apipanneauxsolaire/geolocalisation.dart';
-
-/// Ville recherchée, partagée par tous les écrans
-
+import 'package:apipanneauxsolaire/side_menu.dart';
+import 'package:apipanneauxsolaire/donnees_favoris.dart';
+// Ville recherchée, partagée par tous les écrans
 class BarreVille extends StatefulWidget {
   const BarreVille({super.key});
 
@@ -20,6 +20,7 @@ class _BarreVilleState extends State<BarreVille> {
   final MapController _controllerMap = MapController();
   Lieu? _lieu;
   bool _reduite = false;
+  
 
   @override
   void dispose() {
@@ -53,17 +54,21 @@ class _BarreVilleState extends State<BarreVille> {
   @override
   Widget build(BuildContext context) {
     if (_reduite) {
-      return Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: IconButton(
-              tooltip: 'Agrandir',
-              icon: const Icon(Icons.search),
-              onPressed: () => setState(() => _reduite = false),
-            ),
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: 'Menu',
+            onPressed: () => Scaffold.of(context).openDrawer(),
           ),
-        );
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Agrandir',
+            onPressed: () => setState(() => _reduite = false),
+          ),
+        ],
+      );
     }
     return Material(
       color: Theme.of(context).colorScheme.primaryContainer,
@@ -75,6 +80,19 @@ class _BarreVilleState extends State<BarreVille> {
             children: [
               Row(
                 children: [
+                  IconButton(
+                    icon: const Icon(Icons.menu),
+                    tooltip: 'Menu',
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  ),
+                  IconButton(
+                    icon: context.watch<DonneesFavoris>().estFavori(_controller.text.trim())
+                      ? const Icon(Icons.favorite, color: Colors.red)
+                      : const Icon(Icons.favorite_border),
+                    onPressed: _controller.text.trim()==""
+                      ? null
+                      : () => context.read<DonneesFavoris>().mettreAjour(_controller.text.trim()),
+                  ),
                   Expanded(
                     child: TextField(
                       controller: _controller,
@@ -96,7 +114,7 @@ class _BarreVilleState extends State<BarreVille> {
                 ],
               ),
               SizedBox(
-                height: 300,
+                height: MediaQuery.of(context).size.height * 0.4,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Stack(

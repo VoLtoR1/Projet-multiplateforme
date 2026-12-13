@@ -24,7 +24,6 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mon application')),
       body: IndexedStack(
         index: _index,
         children: _ecrans,
