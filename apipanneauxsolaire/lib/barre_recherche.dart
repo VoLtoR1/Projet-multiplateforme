@@ -25,14 +25,14 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
   
   @override
   void initState() {
-    super.initState();
+    super.initState();  
+    _donnees = context.read<DonneesRecherche>();
+    _donnees.addListener(_synchroniser);  
     final villes = context.read<DonneesFavoris>().villes;
     if (villes.isNotEmpty) {
       final derniere = villes.last;
       _controller.text = derniere;
       _valider(derniere);
-      _donnees = context.read<DonneesRecherche>();
-      _donnees.addListener(_synchroniser);
     }
   }
 
@@ -167,7 +167,7 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
                       options: MapOptions(
                         initialCenter: LatLng(47.845665, 1.939773),
                         initialZoom: 15,
-                        onTap: (tapPosition, point) async {
+                        onLongPress: (tapPosition, point) async {
                           try {
                             final lieu = await rechercherCoordonnees(point);
                             if (!mounted || lieu == null) return;

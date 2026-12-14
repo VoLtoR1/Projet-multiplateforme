@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
-import 'package:apipanneauxsolaire/rechauffement.dart';
+import 'package:apipanneauxsolaire/rechauffement_service.dart';
 import 'package:apipanneauxsolaire/models/solar_data.dart';
 import 'package:apipanneauxsolaire/solar_service.dart';
 import 'package:apipanneauxsolaire/solar_calculs.dart';

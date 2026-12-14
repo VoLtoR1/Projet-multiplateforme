@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:apipanneauxsolaire/rechauffementscreen.dart';
+import 'package:apipanneauxsolaire/rechauffement_screen.dart';
 import 'package:apipanneauxsolaire/feuxforet_screen.dart';
 import 'package:apipanneauxsolaire/solar_screen.dart';
 // importe tes autres écrans ici

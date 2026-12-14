@@ -1,7 +1,7 @@
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:apipanneauxsolaire/donnees_favoris.dart';
 import 'package:flutter/material.dart';
-import 'package:apipanneauxsolaire/rechauffementscreen.dart';
+import 'package:apipanneauxsolaire/rechauffement_screen.dart';
 import 'package:apipanneauxsolaire/barre_recherche.dart';
 import 'package:apipanneauxsolaire/navbar.dart';
 import 'package:provider/provider.dart';

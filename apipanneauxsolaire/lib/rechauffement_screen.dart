@@ -1,8 +1,9 @@
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:flutter/material.dart';
-import 'package:apipanneauxsolaire/rechauffement.dart';
+import 'package:apipanneauxsolaire/rechauffement_service.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
+import 'package:apipanneauxsolaire/models/rechauffement_data.dart';
 
 
 class RechauffementScreen extends StatefulWidget {
@@ -53,10 +54,36 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
     padding: const EdgeInsets.fromLTRB(8, 24, 24, 12),
     child:Column(
       children: [
-      Text(
-        'Tendance : ${parDecennie.toStringAsFixed(2)} °C par décennie',
-        style: const TextStyle(fontSize: 12, color: Colors.red),
-      ),
+        Text.rich(
+          TextSpan(
+            children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Icon(
+                Icons.square,
+                color: Colors.blue,
+                size: 20,
+              ),
+            ),
+            TextSpan(text: ' : coube des température °C par annnée', style: TextStyle( fontSize: 18, color: Colors.blue)),
+            ],
+          ),
+        ),
+        Text.rich(
+          TextSpan(
+            children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Icon(
+                Icons.square,
+                color: Colors.red,
+                size: 20,
+              ),
+            ),
+            TextSpan(text: ' : pente de la tendance : ${parDecennie.toStringAsFixed(2)}°C par décennie', style: TextStyle( fontSize: 18, color: Colors.red)),
+            ],
+          ),
+        ),
       Expanded(
         child: LineChart(
         LineChartData(
