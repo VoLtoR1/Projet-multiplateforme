@@ -22,8 +22,6 @@ class _SolarScreenState extends State<SolarScreen> {
   String? _error;
   IrradianceSolaire? _irradiance;
   String _derniereVille = '';
-  double _lat = 0.0;
-  double _long = 0.0;
 
   static const _moisLabels = [
     'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'

@@ -3,7 +3,16 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:apipanneauxsolaire/models/feuxforet_data.dart';
 
-Future<List<Feuxforet>> fetchFeuxforet(String ville, DateTime debut, DateTime fin, double lat, double long, { double rayonKm = 50,String source = 'VIIRS_SNPP_SP',}) async {
+Future<List<Feuxforet>> fetchFeuxforet(
+  String ville,
+  DateTime debut,
+  DateTime fin,
+  double lat,
+  double long, {
+  double rayonKm = 50,
+  String source = 'VIIRS_SNPP_SP',
+  http.Client? client,
+}) async {
   final cle = dotenv.env["API_KEY_NASA_FIRMS"] ?? '';
   if (cle.isEmpty) {
     throw Exception('MAP_KEY manquante dans le fichier .env');
@@ -23,7 +32,7 @@ Future<List<Feuxforet>> fetchFeuxforet(String ville, DateTime debut, DateTime fi
       '$cle/$source/$zone/$nbJours/$date',
     );
 
-    final response = await http.get(uri);
+    final response = client != null ? await client.get(uri) : await http.get(uri);
     if (response.statusCode != 200) {
       throw Exception('Erreur FIRMS : ${response.statusCode}');
     }
