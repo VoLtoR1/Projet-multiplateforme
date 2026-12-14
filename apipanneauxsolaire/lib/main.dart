@@ -1,13 +1,22 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
+import 'package:apipanneauxsolaire/donnees_favoris.dart';
+import 'package:flutter/material.dart';
 import 'package:apipanneauxsolaire/barre_recherche.dart';
 import 'package:apipanneauxsolaire/navbar.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+import 'package:apipanneauxsolaire/side_menu.dart';
 
-void main() {
+Future<void> main() async {
+  await dotenv.load();
+  final favoris = DonneesFavoris();
+  await favoris.charger();
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => DonneesRecherche(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => DonneesRecherche()),
+        ChangeNotifierProvider.value(value: favoris),
+      ],
       child: const MyApp(),
     ),
   );
@@ -25,8 +34,10 @@ class MyApp extends StatelessWidget {
         return Overlay(
           initialEntries: [
             OverlayEntry(
-              builder: (_) => SafeArea(
-                child: Column(
+              builder: (_) => Scaffold(
+                resizeToAvoidBottomInset: false,   // l'écran du dessous gère déjà le clavier
+                drawer: const SideMenu(),
+                body: Column(
                   children: [
                     const BarreVille(),
                     Expanded(child: child!),

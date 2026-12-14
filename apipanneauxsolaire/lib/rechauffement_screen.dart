@@ -1,8 +1,10 @@
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:flutter/material.dart';
-import 'package:apipanneauxsolaire/rechauffement.dart';
+import 'package:apipanneauxsolaire/rechauffement_service.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
+import 'package:apipanneauxsolaire/models/rechauffement_data.dart';
+
 
 class RechauffementScreen extends StatefulWidget {
   const RechauffementScreen({super.key});
@@ -19,9 +21,11 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final ville = context.watch<DonneesRecherche>().villeActuel;
+    final lat = context.watch<DonneesRecherche>().lat;
+    final long = context.watch<DonneesRecherche>().long;
     if (ville.isNotEmpty && ville != _derniereVille) {
       _derniereVille = ville;
-      _rechauffement = fetchRechauffement(ville);
+      _rechauffement = fetchRechauffement(ville, lat, long);
     }
   }
 
@@ -50,10 +54,36 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
     padding: const EdgeInsets.fromLTRB(8, 24, 24, 12),
     child:Column(
       children: [
-      Text(
-        'Tendance : ${parDecennie.toStringAsFixed(2)} °C par décennie',
-        style: const TextStyle(fontSize: 12, color: Colors.red),
-      ),
+        Text.rich(
+          TextSpan(
+            children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Icon(
+                Icons.square,
+                color: Colors.blue,
+                size: 20,
+              ),
+            ),
+            TextSpan(text: ' : coube des température °C par annnée', style: TextStyle( fontSize: 18, color: Colors.blue)),
+            ],
+          ),
+        ),
+        Text.rich(
+          TextSpan(
+            children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Icon(
+                Icons.square,
+                color: Colors.red,
+                size: 20,
+              ),
+            ),
+            TextSpan(text: ' : pente de la tendance : ${parDecennie.toStringAsFixed(2)}°C par décennie', style: TextStyle( fontSize: 18, color: Colors.red)),
+            ],
+          ),
+        ),
       Expanded(
         child: LineChart(
         LineChartData(
@@ -78,6 +108,17 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
               dotData: FlDotData(show: false),
             )
           ],
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipItems: (spots) => spots
+                  .map((s) =>s.barIndex == 0? LineTooltipItem(
+                        '${s.y.toStringAsFixed(2)} °C',
+                        const TextStyle(color: Colors.blue),
+                      ):null
+                    )
+                  .toList(),
+            ),
+          ),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(),
             rightTitles: const AxisTitles(),
@@ -112,6 +153,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
     final temp_10_premiere = anneestemp.values.take(10).fold<double>(0, (a, b) => a + b)/10;
     final temp_10_derniere = anneestemp.values.toList().reversed.take(10).fold<double>(0, (a, b) => a + b)/10;
     final ecart = temp_10_derniere - temp_10_premiere;
+    final moyenne = temp_10_premiere + ecart/2;
     return Column(
       children: [
         Padding(
@@ -148,12 +190,13 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
                       children: [
                         Text(
                           donnes_rechauffement.key,
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                          style: const TextStyle(fontSize: 12),
                         ),
                         Text(
                           '${donnes_rechauffement.value.toStringAsFixed(1)} °C',
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
+                        Icon(Icons.thermostat, size: 16, color: donnes_rechauffement.value <= moyenne? Colors.blue : Colors.red ,)
                       ],
                     ),
                   ),
@@ -173,50 +216,51 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
       appBar : AppBar(title: const Text("Réchauffement climatique")),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            /*
-            child: TextField(
-              controller: _villeController,
-              decoration: const InputDecoration(
-                labelText: 'Entrez une ville',
-              ),
-              onSubmitted: (value) {
-                setState(() {
-                  _rechauffement = fetchRechauffement(value);
-                });
-              },
-            ),*/
-          ),
           Expanded(
             child: FutureBuilder<Rechauffement>(
               future: _rechauffement,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const CircularProgressIndicator();
+                  return const Center(child : CircularProgressIndicator()) ;
                 } 
                 if (snapshot.hasError) {
                   return  Text('Erreur : ${snapshot.error}');
                 }
                 if (!snapshot.hasData) {
-                  return const Text('Aucune donnée disponible');
+                  return const Text('Aucune donnée disponible choisissez un autre lieu');
                 } 
                 
                 final rechauffement = snapshot.data!;
-                return _graphique 
-                  ? _construire_graphique(rechauffement.anneestemp)
-                  : _construire_cartes(rechauffement.anneestemp);
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 600),
+                  child: KeyedSubtree(
+                    key: ValueKey(_graphique),
+                    child: _graphique
+                        ? _construire_graphique(rechauffement.anneestemp)
+                        : _construire_cartes(rechauffement.anneestemp),
+                  ),
+                );
               }
             )
           ),
-          SwitchListTile(
-            title: Text(_graphique ? 'Mode graphique' : 'Mode cartes'),
-            value: _graphique,
-            onChanged: (value) {
-              setState(() {
-                _graphique = value;
-              }); 
-            },
+          const Text(
+              'Source : NASA POWER (réanalyse MERRA-2), power.larc.nasa.gov',
+              style: TextStyle(fontSize: 11, color: Colors.grey),
+              textAlign: TextAlign.center,
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_graphique ? 'Mode graphique' : 'Mode cartes'),
+              Switch(
+                value: _graphique,
+                onChanged: (value) {
+                  setState(() {
+                    _graphique = value;
+                  });
+                },
+              ),
+            ],
           )
         ]
       )

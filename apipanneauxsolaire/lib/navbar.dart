@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:apipanneauxsolaire/rechauffementscreen.dart';
+import 'package:apipanneauxsolaire/rechauffement_screen.dart';
 import 'package:apipanneauxsolaire/solar_screen.dart';
 import 'package:apipanneauxsolaire/rentabilite_screen.dart';
 import 'package:apipanneauxsolaire/feuxforet_screen.dart';
@@ -25,9 +25,23 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: _ecrans,
+      body: Stack(
+        children: [
+          for (var i = 0; i < _ecrans.length; i++)
+            AnimatedSlide(
+              offset: _index == i ? Offset.zero : const Offset(0, 0.02),
+              duration: const Duration(milliseconds: 450),
+              child:AnimatedOpacity(
+                opacity: _index == i ? 1 : 0,
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                child: IgnorePointer(
+                  ignoring: _index != i,
+                  child: _ecrans[i],
+                ),
+              ),
+            )
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

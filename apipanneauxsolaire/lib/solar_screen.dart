@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
-import 'package:apipanneauxsolaire/rechauffement.dart';
 import 'package:apipanneauxsolaire/models/solar_data.dart';
 import 'package:apipanneauxsolaire/solar_service.dart';
 import 'package:apipanneauxsolaire/solar_calculs.dart';
@@ -23,6 +22,8 @@ class _SolarScreenState extends State<SolarScreen> {
   String? _error;
   IrradianceSolaire? _irradiance;
   String _derniereVille = '';
+  double _lat = 0.0;
+  double _long = 0.0;
 
   static const _moisLabels = [
     'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'
@@ -32,8 +33,12 @@ class _SolarScreenState extends State<SolarScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final ville = context.watch<DonneesRecherche>().villeActuel;
+    final lat = context.watch<DonneesRecherche>().lat;
+    final long = context.watch<DonneesRecherche>().long;
     if (ville.isNotEmpty && ville != _derniereVille) {
       _derniereVille = ville;
+      _lat = lat;
+      _long = long;
       _rechercher(ville);
     }
   }
@@ -51,8 +56,7 @@ class _SolarScreenState extends State<SolarScreen> {
     });
 
     try {
-      final (lat, lon) = await getCoordonnees(ville);
-      final data = await _solarService.fetchIrradiance(lat, lon);
+      final data = await _solarService.fetchIrradiance(_lat, _long);
 
       if (!mounted) return;
       setState(() {
