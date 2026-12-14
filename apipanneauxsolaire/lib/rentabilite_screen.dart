@@ -188,10 +188,16 @@ class _RentabiliteScreenState extends State<RentabiliteScreen> {
       );
     }
     if (renta == null || _tarifCre == null) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
+      final ville = context.read<DonneesRecherche>().villeActuel;
+      return Padding(
+        padding: const EdgeInsets.all(32),
         child: Center(
-          child: Text('Sélectionnez un lieu et configurez votre toit dans l\'onglet Solaire.'),
+          child: Text(
+            ville.isEmpty
+                ? 'Sélectionnez un lieu et configurez votre toit dans l\'onglet Solaire.'
+                : 'Calcul de la production solaire en cours pour $ville...',
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }

@@ -32,14 +32,13 @@ class _SolarScreenState extends State<SolarScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final ville = context.watch<DonneesRecherche>().villeActuel;
-    final lat = context.watch<DonneesRecherche>().lat;
-    final long = context.watch<DonneesRecherche>().long;
-    if (ville.isNotEmpty && ville != _derniereVille) {
+    final donnees = context.watch<DonneesRecherche>();
+    final ville = donnees.villeActuel;
+    if (ville.isNotEmpty &&
+        (donnees.lat != 0.0 || donnees.long != 0.0) &&
+        ville != _derniereVille) {
       _derniereVille = ville;
-      _lat = lat;
-      _long = long;
-      _rechercher(ville);
+      _rechercher(donnees.lat, donnees.long);
     }
   }
 
@@ -49,29 +48,19 @@ class _SolarScreenState extends State<SolarScreen> {
     super.dispose();
   }
 
-  Future<void> _rechercher(String ville) async {
+  Future<void> _rechercher(double lat, double lon) async {
     setState(() {
       _loading = true;
       _error = null;
     });
 
     try {
-      final data = await _solarService.fetchIrradiance(_lat, _long);
-
+      final data = await _solarService.fetchIrradiance(lat, lon);
       if (!mounted) return;
       setState(() {
         _irradiance = data;
         _loading = false;
       });
-
-      if (data.fromCache) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Données chargées depuis le cache local'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -182,7 +171,10 @@ class _SolarScreenState extends State<SolarScreen> {
             const SizedBox(height: 8),
             ElevatedButton(
               onPressed: () {
-                if (_derniereVille.isNotEmpty) _rechercher(_derniereVille);
+                final donnees = context.read<DonneesRecherche>();
+                if (donnees.lat != 0.0 || donnees.long != 0.0) {
+                  _rechercher(donnees.lat, donnees.long);
+                }
               },
               child: const Text('Réessayer'),
             ),
