@@ -59,6 +59,14 @@ class _SolarScreenState extends State<SolarScreen> {
         _irradiance = data;
         _loading = false;
       });
+      if (data.fromCache) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Données solaires chargées depuis le cache'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
