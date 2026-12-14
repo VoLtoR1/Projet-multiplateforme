@@ -15,17 +15,49 @@ class BarreVille extends StatefulWidget {
   State<BarreVille> createState() => _BarreVilleState();
 }
 
-class _BarreVilleState extends State<BarreVille> {
+class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateMixin {
   final _controller = TextEditingController();
   final MapController _controllerMap = MapController();
   Lieu? _lieu;
   bool _reduite = false;
+  late final AnimationController _rotation = AnimationController(vsync: this,duration: const Duration(milliseconds: 600),);
+  late final DonneesRecherche _donnees;
   
+  @override
+  void initState() {
+    super.initState();
+    final villes = context.read<DonneesFavoris>().villes;
+    if (villes.isNotEmpty) {
+      final derniere = villes.last;
+      _controller.text = derniere;
+      _valider(derniere);
+      _donnees = context.read<DonneesRecherche>();
+      _donnees.addListener(_synchroniser);
+    }
+  }
 
   @override
   void dispose() {
     _controller.dispose();
+    _rotation.dispose();
+    _donnees.removeListener(_synchroniser);
     super.dispose();
+  }
+
+  Future<void> _synchroniser() async {
+    final ville = _donnees.villeActuel;
+    if (ville.isEmpty ||ville.toLowerCase() == _controller.text.trim().toLowerCase()) {
+      return;
+    }
+    setState(() => _controller.text = ville);
+    try {
+      final lieux = await rechercherAdresse(ville);
+      if (!mounted || lieux.isEmpty) return;
+      setState(() => _lieu = lieux.first);
+      _controllerMap.move(lieux.first.position, 12);
+    } catch (e) {
+      debugPrint('Erreur : $e');
+    }
   }
 
   void _zoomer(double delta) {
@@ -51,25 +83,25 @@ class _BarreVilleState extends State<BarreVille> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    if (_reduite) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.menu),
-            tooltip: 'Menu',
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-          IconButton(
-            icon: const Icon(Icons.search),
-            tooltip: 'Agrandir',
-            onPressed: () => setState(() => _reduite = false),
-          ),
-        ],
+  Widget _versionReduite(){
+    return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      IconButton(
+        icon: const Icon(Icons.menu),
+        tooltip: 'Menu',
+        onPressed: () => Scaffold.of(context).openDrawer(),
+      ),
+      IconButton(
+        icon: const Icon(Icons.search),
+        tooltip: 'Agrandir',
+        onPressed: () => setState(() => _reduite = false),
+      ),
+      ],
       );
     }
+
+  Widget _versionComplete(){
     return Material(
       color: Theme.of(context).colorScheme.primaryContainer,
       elevation: 2,
@@ -86,12 +118,23 @@ class _BarreVilleState extends State<BarreVille> {
                     onPressed: () => Scaffold.of(context).openDrawer(),
                   ),
                   IconButton(
-                    icon: context.watch<DonneesFavoris>().estFavori(_controller.text.trim())
-                      ? const Icon(Icons.favorite, color: Colors.red)
-                      : const Icon(Icons.favorite_border),
+                    icon: RotationTransition(
+                      turns: CurvedAnimation(parent: _rotation, curve: Curves.easeInOut),
+                      child: Icon(
+                        context.watch<DonneesFavoris>().estFavori(_controller.text.trim())
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: context.watch<DonneesFavoris>().estFavori(_controller.text.trim())
+                            ? Colors.red
+                            : null,
+                      ),
+                    ),
                     onPressed: _controller.text.trim()==""
                       ? null
-                      : () => context.read<DonneesFavoris>().mettreAjour(_controller.text.trim()),
+                      :(){ 
+                        _rotation.forward(from: 0);
+                        context.read<DonneesFavoris>().mettreAjour(_controller.text.trim());
+                        },
                   ),
                   Expanded(
                     child: TextField(
@@ -147,7 +190,7 @@ class _BarreVilleState extends State<BarreVille> {
                           urlTemplate:
                               'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                           userAgentPackageName:
-                              'net.eddbali.cours_osm.map_adresse',
+                              'net.baptkyll.projet_panneaux_solaires.map_adresse',
                         ),
                         if (_lieu != null)
                           MarkerLayer(
@@ -200,6 +243,20 @@ class _BarreVilleState extends State<BarreVille> {
         ),
       
       );
-    
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+    duration: const Duration(milliseconds: 300),
+    curve: Curves.easeInOut,
+    alignment: Alignment.topCenter,            // la barre se déplie vers le bas
+    child: AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: _reduite
+          ? KeyedSubtree(key: const ValueKey('reduite'), child: _versionReduite())
+          : KeyedSubtree(key: const ValueKey('complete'), child: _versionComplete()),
+      ),
+    );
   }
 }

@@ -74,7 +74,7 @@ Future<List<Lieu>> rechercherAdresse(String adresse, {int limite = 1}) async {
       uri,
       headers: kIsWeb
           ? null
-          : {'User-Agent': 'net.eddbali.cours_osm.map_adresse/1.0'},
+          : {'User-Agent': 'net.baptkyll.projet_panneaux_solaires.map_adresse'},
     );
 
     if (reponse.statusCode != 200) {

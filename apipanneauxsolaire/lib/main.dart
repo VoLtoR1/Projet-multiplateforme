@@ -11,11 +11,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 Future<void> main() async {
   await dotenv.load();
+  final favoris = DonneesFavoris();
+  await favoris.charger();
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => DonneesRecherche()),
-        ChangeNotifierProvider(create: (_) => DonneesFavoris()),
+        ChangeNotifierProvider.value(value: favoris),
       ],
       child: const MyApp(),
     ),

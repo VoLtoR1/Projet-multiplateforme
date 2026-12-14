@@ -121,11 +121,30 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
 
                             final feux = snapshot.data ?? [];
                             if (feux.isEmpty) {
-                              return Row(children: [Center(child: Text('Aucune détection')), Center( child: 
-                              ElevatedButton(
-                                  onPressed: _periodeInput,
-                                  child: const Text('Modifier les dates'),
-                                ),)]);
+                              return Center(
+                                child:
+                                Column(
+                                  children: [
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      'Acune déctection durant cette période dans cette zone'
+                                    ),
+                                    const SizedBox(height: 16),
+                                    ElevatedButton(
+                                      onPressed: _periodeInput,
+                                      child: const Text('Modifier les dates'),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Expanded(
+                                      child: Image.asset(
+                                        'images/feuxForet.png',
+                                        fit: BoxFit.contain,          // l'image entière, sans déformation
+                                        width: double.infinity,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
                             }
                             
                             final parJour = <String, int>{};
@@ -147,11 +166,10 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                       child : Card(
                                         elevation: 4,
                                         color: const Color.fromARGB(255, 189, 61, 52),
-                                        shadowColor: Colors.red.withOpacity(0.4),
                                         margin: const EdgeInsets.all(8),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(12),
-                                          side: const BorderSide(color: Colors.red, width: 2),
+                                          side: const BorderSide(color: Colors.black, width: 2),
                                         ),
                                         child: Padding(
                                           padding: const EdgeInsets.all(12),
@@ -179,60 +197,149 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                 ),
                             
                                 Expanded(
-                                  child: FlutterMap(
-                                    mapController: _controllerMap,
-                                    options: MapOptions(
-                                      initialCameraFit: CameraFit.bounds(
-                                      bounds: limitesZone(_lat, _long, _rayon),
-                                      padding: const EdgeInsets.all(16),
-                                    ),
-                                    ),
+                                  child: Stack(
                                     children: [
-                                      TileLayer(
-                                        urlTemplate:
-                                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                        userAgentPackageName:
-                                            'net.eddbali.cours_osm.map_adresse',
-                                      ),
-                                      if (feux != null)
-                                      
-                                        MarkerLayer(
-                                          markers: feux
-                                            .map(
-                                              (f) => Marker(
-                                                point: LatLng(f.latitude, f.longitude),
-                                                width: _zommed? 40 : 20,
-                                                height: _zommed? 40 : 20,
-                                                child:Tooltip(
-                                                    message: '${f.prf.toStringAsFixed(1)} MW\n''${f.date} ${f.heur.substring(0, 2)}:${f.heur.substring(2)} UTC',
-                                                    waitDuration: const Duration(milliseconds: 200),
-                                                  child :GestureDetector(
-                                                    onTap: () {
-                                                      final zoomActuel = _controllerMap.camera.zoom;
-                                                      _controllerMap.move(LatLng(f.latitude, f.longitude), 14,);
-                                                      setState(() {
-                                                        _zommed = true;
-                                                        _feuSelectionne = f;
-                                                      });
-                                                    },
-                                                    child : Icon(
-                                                      Icons.local_fire_department,
-                                                      color: couleur(f.prf),
-                                                      size: _zommed? 40 : 20,
-                                                    )
-                                                  )
-                                                ),
-                                              ),
-                                            )
-                                          .toList(),
+                                      FlutterMap(
+                                        mapController: _controllerMap,
+                                        options: MapOptions(
+                                          initialCameraFit: CameraFit.bounds(
+                                          bounds: limitesZone(_lat, _long, _rayon),
+                                          padding: const EdgeInsets.all(16),
                                         ),
-                                      const RichAttributionWidget(
-                                        attributions: [
-                                          TextSourceAttribution('© OpenStreetMap contributors'),
+                                        ),
+                                        children: [
+                                          TileLayer(
+                                            urlTemplate:
+                                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                            userAgentPackageName:
+                                                'net.baptkyll.projet_panneaux_solaires.map_adresse',
+                                          ),
+                                          if (feux != null)
+                                          
+                                            MarkerLayer(
+                                              markers: feux
+                                                .map(
+                                                  (f) => Marker(
+                                                    point: LatLng(f.latitude, f.longitude),
+                                                    width: _zommed? 40 : 20,
+                                                    height: _zommed? 40 : 20,
+                                                    child:Tooltip(
+                                                        message: '${f.prf.toStringAsFixed(1)} MW\n''${f.date} ${f.heur.substring(0, 2)}:${f.heur.substring(2)} UTC',
+                                                        waitDuration: const Duration(milliseconds: 200),
+                                                      child :GestureDetector(
+                                                        onTap: () {
+                                                          final zoomActuel = _controllerMap.camera.zoom;
+                                                          _controllerMap.move(LatLng(f.latitude, f.longitude), 14,);
+                                                          setState(() {
+                                                            _zommed = true;
+                                                            _feuSelectionne = f;
+                                                          });
+                                                        },
+                                                        child : Icon(
+                                                          Icons.local_fire_department,
+                                                          color: couleur(f.prf),
+                                                          size: _zommed? 40 : 20,
+                                                        )
+                                                      )
+                                                    ),
+                                                  ),
+                                                )
+                                              .toList(),
+                                            ),
+                                          const RichAttributionWidget(
+                                            attributions: [
+                                              TextSourceAttribution('© OpenStreetMap contributors'),
+                                            ],
+                                          ),
                                         ],
                                       ),
+                                      Positioned(
+                                        left: 8,
+                                        bottom: 8,
+                                        child: Card(
+                                          color: const Color.fromARGB(255, 189, 61, 52),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            side: const BorderSide(color: Colors.black, width: 2),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                const Text('WH : puissance énergétique en watt par heur',
+                                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9)),
+                                                const Text('UTC : sytème horaire internationnale',
+                                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9)),
+                                                Text.rich(
+                                                  TextSpan(
+                                                    children: [
+                                                      WidgetSpan(
+                                                        alignment: PlaceholderAlignment.middle,
+                                                        child: Icon(
+                                                          Icons.local_fire_department,
+                                                          color: couleur(2.0),
+                                                          size: 10,
+                                                        ),
+                                                      ),
+                                                      const TextSpan(text: ' : > 4.0 WH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9)),
+                                                    ],
+                                                  ),
+                                                ),
+                                                Text.rich(
+                                                  TextSpan(
+                                                    children: [
+                                                      WidgetSpan(
+                                                        alignment: PlaceholderAlignment.middle,
+                                                        child: Icon(
+                                                          Icons.local_fire_department,
+                                                          color: couleur(5.0),
+                                                          size: 10,
+                                                        ),
+                                                      ),
+                                                      const TextSpan(text: ' : 4.0-7.99 WH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9)),
+                                                    ],
+                                                  ),
+                                                ),
+                                                Text.rich(
+                                                  TextSpan(
+                                                    children: [
+                                                      WidgetSpan(
+                                                        alignment: PlaceholderAlignment.middle,
+                                                        child: Icon(
+                                                          Icons.local_fire_department,
+                                                          color: couleur(9.0),
+                                                          size: 10,
+                                                        ),
+                                                      ),
+                                                      const TextSpan(text: ' : 8.0-19.99 WH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9)),
+                                                    ],
+                                                  ),
+                                                ),
+                                                Text.rich(
+                                                  TextSpan(
+                                                    children: [
+                                                      WidgetSpan(
+                                                        alignment: PlaceholderAlignment.middle,
+                                                        child: Icon(
+                                                          Icons.local_fire_department,
+                                                          color: couleur(30.0),
+                                                          size: 10,
+                                                        ),
+                                                      ),
+                                                      const TextSpan(text: ' : < 20 WH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9)),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ],
-                                  ),
+                                  ) 
+                                  
                                 ),
                                 if (_feuSelectionne != null)
                                   Card(
@@ -268,6 +375,11 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                         ],
                                       ),
                                     ),
+                                  ),
+                                  const Text(
+                                      'Source : NASA FIRMS (satellite VIIRS), firms.modaps.eosdis.nasa.gov',
+                                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                                      textAlign: TextAlign.center,
                                   ),
                               ],
                             );

@@ -6,8 +6,8 @@ class Feuxforet {
   final double longitude;
   final double latitude;
   final String date;
-  final String heur; // HHMM, UTC
-  final double prf; // puissance du feu en MW (colonne frp)
+  final String heur; //en UTC
+  final double prf; //en MW
   final String confidence;
   final String type;
 

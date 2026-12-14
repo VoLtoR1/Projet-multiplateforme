@@ -194,7 +194,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
               future: _rechauffement,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const CircularProgressIndicator();
+                  return const Center(child : CircularProgressIndicator()) ;
                 } 
                 if (snapshot.hasError) {
                   return  Text('Erreur : ${snapshot.error}');
@@ -204,20 +204,36 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
                 } 
                 
                 final rechauffement = snapshot.data!;
-                return _graphique 
-                  ? _construire_graphique(rechauffement.anneestemp)
-                  : _construire_cartes(rechauffement.anneestemp);
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 600),
+                  child: KeyedSubtree(
+                    key: ValueKey(_graphique),
+                    child: _graphique
+                        ? _construire_graphique(rechauffement.anneestemp)
+                        : _construire_cartes(rechauffement.anneestemp),
+                  ),
+                );
               }
             )
           ),
-          SwitchListTile(
-            title: Text(_graphique ? 'Mode graphique' : 'Mode cartes'),
-            value: _graphique,
-            onChanged: (value) {
-              setState(() {
-                _graphique = value;
-              }); 
-            },
+          const Text(
+              'Source : NASA POWER (réanalyse MERRA-2), power.larc.nasa.gov',
+              style: TextStyle(fontSize: 11, color: Colors.grey),
+              textAlign: TextAlign.center,
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_graphique ? 'Mode graphique' : 'Mode cartes'),
+              Switch(
+                value: _graphique,
+                onChanged: (value) {
+                  setState(() {
+                    _graphique = value;
+                  });
+                },
+              ),
+            ],
           )
         ]
       )
