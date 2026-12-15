@@ -3,6 +3,10 @@
 La clé pour utilisé API FIRMS doit être mis dans un fichier .env au niveau des assets.
 Le fichier doit être écrit de cette façon API_KEY_NASA_FIRMS = "la clé de l'API"
 
+pour l'autorisation de la géolocalisation on'a ajouter ces deux lignes sur androïde dans le fichier AndroidManifest.xml:
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
 ### Installation et exécution
 Depuis le dossier `apipanneauxsolaire/` :
 
