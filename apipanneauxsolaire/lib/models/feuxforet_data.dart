@@ -8,7 +8,8 @@ class Feuxforet {
   final double prf; //en MW
   final String confidence;
   final String type;
-
+  final bool fromCache;
+ 
   Feuxforet({
     required this.longitude,
     required this.latitude,
@@ -17,7 +18,19 @@ class Feuxforet {
     required this.prf,
     required this.confidence,
     required this.type,
+    this.fromCache = false,
   });
+
+  Feuxforet copyWithCache(bool cached) => Feuxforet(
+        longitude: longitude,
+        latitude: latitude,
+        date: date,
+        heur: heur,
+        prf: prf,
+        confidence: confidence,
+        type: type,
+        fromCache: cached,
+      );
 
   factory Feuxforet.fromCsv(List<String> colonnes, String ligne) {
     final v = ligne.split(',');

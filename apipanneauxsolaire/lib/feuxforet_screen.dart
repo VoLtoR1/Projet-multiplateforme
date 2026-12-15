@@ -229,7 +229,6 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                                         waitDuration: const Duration(milliseconds: 200),
                                                       child :GestureDetector(
                                                         onTap: () {
-                                                          final zoomActuel = _controllerMap.camera.zoom;
                                                           _controllerMap.move(LatLng(f.latitude, f.longitude), 14,);
                                                           setState(() {
                                                             _zommed = true;

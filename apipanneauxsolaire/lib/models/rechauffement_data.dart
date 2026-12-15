@@ -1,9 +1,11 @@
 class Rechauffement {
   final Map<String, double> anneestemp;
+  final bool fromCache;
 
-  Rechauffement({
-    required this.anneestemp,
-  });
+  const Rechauffement({required this.anneestemp, this.fromCache = false});
+
+  Rechauffement copyWithCache(bool cached) =>
+      Rechauffement(anneestemp: anneestemp, fromCache: cached);
 
   factory Rechauffement.fromJson(Map<String, dynamic> json) {
     final Map<String, List<double>> datas = {};

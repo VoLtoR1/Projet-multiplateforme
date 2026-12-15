@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:apipanneauxsolaire/donnees_recherche.dart';
 import 'package:apipanneauxsolaire/geolocalisation.dart';
 import 'package:apipanneauxsolaire/donnees_favoris.dart';
+import 'package:geolocator/geolocator.dart';
 // Ville recherchée, partagée par tous les écrans
 class BarreVille extends StatefulWidget {
   const BarreVille({super.key});
@@ -57,6 +58,53 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
       debugPrint('Erreur : $e');
     }
   }
+
+  void _message(String texte) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
+  }
+
+  Future<void> _maPosition() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        _message('Activer le service de localisation');
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied) {
+        _message('Permission de localisation refusée');
+        return;
+      }
+      if (permission == LocationPermission.deniedForever) {
+        _message('Permission bloquée : autorise-la dans les réglages');
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition();
+      final point = LatLng(position.latitude, position.longitude);
+
+      final lieu = await rechercherCoordonnees(point);   // nom de la ville
+      if (!mounted || lieu == null) return;
+      final nomVille = lieu.ville ?? lieu.libelle;
+
+      setState(() {
+        _lieu = lieu;
+        _controller.text = nomVille;
+      });
+      context.read<DonneesRecherche>().rechercher(nomVille);
+
+      try {
+        _controllerMap.move(point, 12);
+      } catch (_) {}
+    } catch (e) {
+      _message('Erreur lors de l\'obtention de la localisation');
+    }
+  }
+
 
   void _zoomer(double delta) {
     final camera = _controllerMap.camera;
@@ -212,6 +260,12 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
                         ),
                       ],
                     ),
+                    FloatingActionButton.small(
+                      heroTag: null,
+                      onPressed: _maPosition,
+                      child: const Icon(Icons.my_location),
+                    ),
+                    const SizedBox(height: 8),
                     Positioned(
                       right: 8,
                       bottom: 8,
