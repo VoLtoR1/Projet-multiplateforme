@@ -299,15 +299,21 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSize(
-    duration: const Duration(milliseconds: 300),
-    curve: Curves.easeInOut,
-    alignment: Alignment.topCenter,            // la barre se déplie vers le bas
-    child: AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      child: _reduite
-          ? KeyedSubtree(key: const ValueKey('reduite'), child: _versionReduite())
-          : KeyedSubtree(key: const ValueKey('complete'), child: _versionComplete()),
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: _reduite
+                ? KeyedSubtree(key: const ValueKey('reduite'), child: _versionReduite())
+                : KeyedSubtree(key: const ValueKey('complete'), child: _versionComplete()),
+          ),
+        ),
       ),
     );
   }

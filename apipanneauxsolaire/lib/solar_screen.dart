@@ -109,7 +109,7 @@ class _SolarScreenState extends State<SolarScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Production Solaire')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
@@ -154,7 +154,8 @@ class _SolarScreenState extends State<SolarScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            Expanded(child: _buildBody(result)),
+            _buildBody(result),
+            const SizedBox(height: 12),
             const Text(
               'Source : NASA POWER (ALLSKY_SFC_SW_DWN, climatologie) • PR = 78 %, rendement = 20 %',
               style: TextStyle(fontSize: 11, color: Colors.grey),
@@ -220,7 +221,8 @@ class _SolarScreenState extends State<SolarScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        Expanded(
+        SizedBox(
+          height: 240,
           child: BarChart(
             BarChartData(
               maxY: (maxMonth * 1.15).ceilToDouble(),
