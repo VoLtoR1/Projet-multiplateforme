@@ -1,5 +1,10 @@
 # Projet-multiplateforme
 
+---
+## Dépôt git :
+https://github.com/ton-pseudo/nom-du-depot
+---
+
 La clé pour utilisé API FIRMS doit être mis dans un fichier .env au niveau des assets.
 Le fichier doit être écrit de cette façon API_KEY_NASA_FIRMS = "la clé de l'API"
 
