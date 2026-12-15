@@ -20,9 +20,10 @@ flutter run
 | Fonctionnalité | API / Source de données | Rôle |
 | --- | --- | --- |
 | **Recherche & Carte** | OpenStreetMap (**Nominatim**) + `flutter_map` | Géocodage (ville $\leftrightarrow$ coordonnées GPS) et affichage cartographique. |
-| **Fonctionnalité 1 – Climat & Feux** | **NASA POWER** (`T2M`) & **NASA FIRMS** (VIIRS) | Historique des températures moyennes et détection des feux de forêt (requêtes découpées par tranches de 5 jours max). |
+| **Fonctionnalité 1 et 4 – Climat & Feux** | **NASA POWER** (`T2M`) & **NASA FIRMS** (VIIRS) | Historique des températures moyennes et détection des feux de forêt (requêtes découpées par tranches de 5 jours max). |
 | **Fonctionnalité 2 – Solaire** | **NASA POWER** (`ALLSKY_SFC_SW_DWN`) | Données climatologiques d'irradiance solaire moyenne mensuelle (en $\text{kWh/m}^2/\text{jour}$). |
 | **Fonctionnalité 3 – Rentabilité** | **CRE** via `data.gouv.fr` (Tarif Bleu Option Base) | Récupération dynamique du prix TTC du kWh en vigueur (6 kVA Base). |
+
 
 ---
 
@@ -95,6 +96,25 @@ calcule de l'écart entre la moyenne de dix première années et des dix derniè
 5. **Temps d'amortissement (ROI)** : dès que $C_n \ge \text{Coût}$, le point exact d'amortissement est calculé par interpolation linéaire sur l'année de bascule :
    $$T_{\text{amort}} = (n - 1) + \frac{\text{Coût} - C_{n-1}}{G_n}$$
    *(Si $C_{25} < \text{Coût}$, l'application affiche `> 50 ans`.)*
+
+
+---
+
+# Fonctionnalité 4
+
+L'API FIRMS accepte au maximum 5 jours par requête. Pour une période plus longue, on la
+découpe en tranches de 5 jours  et on envoie une requête par tranche qu'on a découper. 
+Les résultats sont ensuite rassemblés dans une seule liste.
+premier jour de la tranche en cours = premier jour de la période
+- Nombre de jours restants, jour courant et jour de fin compris :
+   reste = (dernier jour de la période − premier jour de la tranche en cours) + 1
+- Taille de la tranche :
+   n = min(5 ; reste)
+- La requête demande n jours à partir du premier jour de la tranche en cours.
+- On passe à la tranche suivante :
+   nouveau premier jour de la tranche en cours ← premier jour de la tranche en cours + n
+
+On s'arrête dès que le premier jour de la tranche en cours > dernier jour de la période inclus.
 
 ---
 

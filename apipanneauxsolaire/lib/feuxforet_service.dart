@@ -29,7 +29,7 @@ Future<List<Feuxforet>> fetchFeuxforet(String ville, DateTime debut, DateTime fi
   final zone = zoneRecherche(lat, long, rayonKm);
   final resultat = <Feuxforet>[];
   var jour = debut;
-
+  //lance n requête celon le nombre de jours voulu car l'api de prend que 5 jours
   while (!jour.isAfter(fin)) {
     final reste = fin.difference(jour).inDays + 1;
     final nbJours = min(5, reste);
