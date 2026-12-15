@@ -2,7 +2,7 @@
 
 ---
 ## Dépôt git :
-https://github.com/ton-pseudo/nom-du-depot
+https://github.com/VoLtoR1/Projet-multiplateforme
 ---
 
 La clé pour utilisé API FIRMS doit être mis dans un fichier .env au niveau des assets.
