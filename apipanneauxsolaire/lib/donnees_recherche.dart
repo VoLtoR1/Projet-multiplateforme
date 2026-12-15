@@ -21,9 +21,9 @@ class DonneesRecherche extends ChangeNotifier{
   void rechercher(String texte) async {
     final ville = texte.trim();
     if (ville.isEmpty) return;
+    final (lat, long, rayon) = await getCoordonnees(ville);
     _villeActuel = ville;
     _productionAnnuelleKwh = null;
-    final (lat, long, rayon) = await getCoordonnees(ville);
     _lat = lat;
     _long = long;
     _rayon = rayon;

@@ -98,7 +98,8 @@ void main() {
   });
 
   group('fetchRechauffement (MockClient)', () {
-    test('parse correctement une réponse NASA POWER T2M', () async {
+    test('parse NASA POWER T2M et utilise le cache au 2e appel', () async {
+      int appelsReseau = 0;
       final fakeJson = jsonEncode({
         'properties': {
           'parameter': {
@@ -113,17 +114,25 @@ void main() {
         },
       });
 
-      final client = MockClient((_) async => http.Response(fakeJson, 200));
-      final res = await fetchRechauffement('Orléans', 47.9, 1.9, client: client);
+      final client = MockClient((_) async {
+        appelsReseau++;
+        return http.Response(fakeJson, 200);
+      });
 
-      expect(res, isNotNull);
+      final res1 = await fetchRechauffement('Orléans', 47.9, 1.9, client: client);
+      final res2 = await fetchRechauffement('Orléans', 47.9, 1.9, client: client);
+
+      expect(res1.fromCache, isFalse);
+      expect(res2.fromCache, isTrue);
+      expect(appelsReseau, 1);
     });
 
     test('lève une exception en cas derreur HTTP 500', () async {
       final client = MockClient((_) async => http.Response('Erreur', 500));
 
+      // Coordonnées différentes pour éviter le cache du test précédent
       expect(
-        () => fetchRechauffement('Orléans', 47.9, 1.9, client: client),
+        () => fetchRechauffement('Paris', 48.85, 2.35, client: client),
         throwsException,
       );
     });
@@ -135,7 +144,7 @@ void main() {
       dotenv.loadFromString(envString: 'API_KEY_NASA_FIRMS=fake_key_test');
     });
 
-    test('découpe une période > 5 jours en plusieurs requêtes et parse le CSV', () async {
+    test('découpe une période > 5 jours, parse le CSV et utilise le cache au 2e appel', () async {
       int appelsReseau = 0;
       const fakeCsv =
           'latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_ti5,frp,daynight,type\n'
@@ -146,8 +155,17 @@ void main() {
         return http.Response(fakeCsv, 200);
       });
 
-      // 7 jours (1er au 7 août) -> doit faire 2 appels (5 jours + 2 jours)
-      final feux = await fetchFeuxforet(
+      // 7 jours (1er au 7 août) -> 2 appels réseau (5 jours + 2 jours)
+      final feux1 = await fetchFeuxforet(
+        'Orléans',
+        DateTime.utc(2024, 8, 1),
+        DateTime.utc(2024, 8, 7),
+        47.9,
+        1.9,
+        client: client,
+      );
+      // 2e appel identique -> 0 appel réseau supplémentaire
+      final feux2 = await fetchFeuxforet(
         'Orléans',
         DateTime.utc(2024, 8, 1),
         DateTime.utc(2024, 8, 7),
@@ -157,8 +175,11 @@ void main() {
       );
 
       expect(appelsReseau, 2);
-      expect(feux.length, 2);
-      expect(feux.first.prf, closeTo(12.5, 0.01));
+      expect(feux1.length, 2);
+      expect(feux1.first.prf, closeTo(12.5, 0.01));
+      expect(feux1.first.fromCache, isFalse);
+      expect(feux2.length, 2);
+      expect(feux2.first.fromCache, isTrue);
     });
 
     test('lève une exception si la clé API est manquante', () async {
@@ -179,4 +200,3 @@ void main() {
     });
   });
 }
-

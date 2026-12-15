@@ -29,19 +29,43 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
   Future<List<Feuxforet>>? _lancerRequete(DonneesRecherche d) {
     final p = _periode;
     if (p == null || d.villeActuel.isEmpty) return null;
-    return fetchFeuxforet(d.villeActuel, DateTime.utc(p.start.year, p.start.month, p.start.day), DateTime.utc(p.end.year, p.end.month, p.end.day),d.lat,d.long, rayonKm: _rayon);
+    final future = fetchFeuxforet(
+      d.villeActuel,
+      DateTime.utc(p.start.year, p.start.month, p.start.day),
+      DateTime.utc(p.end.year, p.end.month, p.end.day),
+      d.lat,
+      d.long,
+      rayonKm: _rayon,
+    );
+    future.then((feux) {
+      if (!mounted) return;
+      if (feux.isNotEmpty && feux.first.fromCache) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Données feux de forêt chargées depuis le cache'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }).catchError((_) {});
+    return future;
   }
 
+  @override
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final d = context.watch<DonneesRecherche>();
 
-    if (d.villeActuel != _derniereVille) {
+    if (d.villeActuel.isNotEmpty &&
+        (d.lat != 0.0 || d.long != 0.0) &&
+        (d.villeActuel != _derniereVille)) {
       _derniereVille = d.villeActuel;
       _lat = d.lat;
       _long = d.long;
       _rayon = d.rayon;
+      _feuSelectionne = null;
+      _zommed = false;
       _tabfeuxforet = _lancerRequete(d);
     }
   }
@@ -203,10 +227,16 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                       FlutterMap(
                                         mapController: _controllerMap,
                                         options: MapOptions(
-                                          initialCameraFit: CameraFit.bounds(
-                                          bounds: limitesZone(_lat, _long, _rayon),
-                                          padding: const EdgeInsets.all(16),
-                                        ),
+                                          initialCenter: LatLng(_lat, _long),
+                                          initialZoom: 10,
+                                          onMapReady: () {
+                                            _controllerMap.fitCamera(
+                                              CameraFit.bounds(
+                                                bounds: limitesZone(_lat, _long, _rayon),
+                                                padding: const EdgeInsets.all(16),
+                                              ),
+                                            );
+                                          },
                                         ),
                                         children: [
                                           TileLayer(

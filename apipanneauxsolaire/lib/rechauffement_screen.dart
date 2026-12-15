@@ -25,7 +25,19 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
     final long = context.watch<DonneesRecherche>().long;
     if (ville.isNotEmpty && ville != _derniereVille) {
       _derniereVille = ville;
-      _rechauffement = fetchRechauffement(ville, lat, long);
+      final future = fetchRechauffement(ville, lat, long);
+      future.then((data) {
+        if (!mounted) return;
+        if (data.fromCache) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Données de réchauffement chargées depuis le cache'),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+      }).catchError((_) {});
+      _rechauffement = future;
     }
   }
 
