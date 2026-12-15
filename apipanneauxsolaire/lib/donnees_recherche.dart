@@ -40,7 +40,7 @@ class DonneesRecherche extends ChangeNotifier{
     notifyListeners();
   }
 }
-
+//récuperer les coordonnées de la recherche + le rayon
 Future<(double,double,double)> getCoordonnees(String ville) async {
   final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
     'q': ville,
@@ -68,7 +68,7 @@ Future<(double,double,double)> getCoordonnees(String ville) async {
   final rayon = _rayonDepuisBoite(result['boundingbox'] as List<dynamic>?, type);
   return (lat, lon, rayon);
 }
-
+//calcule du rayon en fonction boundingbox de la recherche
 double _rayonDepuisBoite(List<dynamic>? bb, String type) {
   const double facteurZone = 0.6;
   // [minimum, maximum] en km selon la taille du lieu

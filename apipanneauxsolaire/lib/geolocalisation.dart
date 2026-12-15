@@ -53,7 +53,7 @@ Future<List<Lieu>> rechercherAdresse(String adresse, {int limite = 1}) async {
     uri,
     headers: kIsWeb
         ? null
-        : {'User-Agent': 'net.eddbali.cours_osm.map_adresse/1.0'},
+        : {'User-Agent': 'net.baptkyll.projet_panneaux_solaires.map_adresse'},
   );
   if (reponse.statusCode != 200) {
     throw Exception('Nominatim a répondu ${reponse.statusCode}');
@@ -61,7 +61,7 @@ Future<List<Lieu>> rechercherAdresse(String adresse, {int limite = 1}) async {
   final liste = jsonDecode(reponse.body) as List<dynamic>;
   return liste.map((e) => Lieu.fromJson(e as Map<String, dynamic>)).toList();
 }
-
+  //recherche de la ville via les coordonnées
   Future<Lieu?> rechercherCoordonnees(LatLng position) async {
     final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
       'lat': '${position.latitude}',

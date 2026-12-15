@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:apipanneauxsolaire/models/rechauffement_data.dart';
-
+//mémoire de la cache
 final Map<String, Rechauffement> _cache = {};
 
+//trouver la clée qui correspond à la cache
 String _cacheKey(double lat, double long) =>
     '${lat.toStringAsFixed(2)}_${long.toStringAsFixed(2)}';
 
+//recepetion de la requête des températures
 Future<Rechauffement> fetchRechauffement(String ville, double lat, double long, { http.Client? client,}) async {
   final key = _cacheKey(lat, long);
   final enCache = _cache[key];

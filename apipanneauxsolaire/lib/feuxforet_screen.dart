@@ -51,10 +51,11 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
     return future;
   }
 
-  @override
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    //chargement des nouvelle données de recherche
     final d = context.watch<DonneesRecherche>();
 
     if (d.villeActuel.isNotEmpty &&
@@ -70,6 +71,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
     }
   }
 
+  //recupaire la date du widget date et lance la requête
   Future<void> _periodeInput() async {
     final p = await showDateRangePicker(
       context: context,
@@ -84,6 +86,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
       _tabfeuxforet = _lancerRequete(d);
     });
   } 
+  //applique le zoom pour afficher un feu
   void _zoomeRecherche() {
     _controllerMap.fitCamera(CameraFit.bounds(bounds: limitesZone(_lat, _long, _rayon),padding: const EdgeInsets.all(16)));
     setState(() {
@@ -91,6 +94,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
     });
   } 
 
+  //cacule de le rectangle pour la recherche
   LatLngBounds limitesZone(double lat, double lon, double rayonKm) {
     final dLat = rayonKm / 111.0;
     final dLon = rayonKm / (111.0 * cos(lat * pi / 180));
@@ -134,6 +138,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                 Expanded(
                   child: ville.isEmpty
                       ? const Center(child: Text('Saisis une ville dans la barre'))
+                      //construction des données de la requête
                       : FutureBuilder<List<Feuxforet>>(
                           future: _tabfeuxforet,
                           builder: (context, snapshot) {
@@ -171,12 +176,14 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                 ),
                               );
                             }
-                            
+                            //calcule du nombre de feu par jour
                             final parJour = <String, int>{};
                             for (final f in feux) {
                               parJour[f.date] = (parJour[f.date] ?? 0) + 1;
                             }
+                            //calcule du jour avec le plus de feu
                             final jourActif = parJour.entries.reduce((a, b) => a.value >= b.value ? a : b);
+                            //cacule du prf le plus fort
                             final plusFort = feux.reduce((a, b) => a.prf > b.prf ? a : b);
 
                             return Column(
@@ -187,6 +194,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                 ),
                                 Row(
                                   children: [
+                                    //phrase d'information des données de la requête
                                     Expanded( 
                                       child : Card(
                                         elevation: 4,
@@ -224,6 +232,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                 Expanded(
                                   child: Stack(
                                     children: [
+                                      //map des feux de forets
                                       FlutterMap(
                                         mapController: _controllerMap,
                                         options: MapOptions(
@@ -231,6 +240,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                           initialZoom: 10,
                                           onMapReady: () {
                                             _controllerMap.fitCamera(
+                                              //calcule le zoom selon le rectangle donner
                                               CameraFit.bounds(
                                                 bounds: limitesZone(_lat, _long, _rayon),
                                                 padding: const EdgeInsets.all(16),
@@ -283,6 +293,7 @@ class _FeuxForetScreenState extends State<FeuxForetScreen> {
                                           ),
                                         ],
                                       ),
+                                      //légende de la carte
                                       Positioned(
                                         left: 8,
                                         bottom: 8,

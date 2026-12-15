@@ -44,7 +44,7 @@ class _SideMenuState extends State<SideMenu> {
             padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text('Favoris', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
-
+          //si aucun favoris
           if (favoris.isEmpty)
             const ListTile(
               dense: true,
@@ -52,6 +52,7 @@ class _SideMenuState extends State<SideMenu> {
             )
           else
             if(favoris.length > 6)
+            //barre de recherche si on a plus de 6 favoris
             Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: TextField(
@@ -63,6 +64,7 @@ class _SideMenuState extends State<SideMenu> {
                   )
                 ),
               ),
+            //affichage des 6 premiers favoris
             for (final ville in filtres.isEmpty? favoris.take(6) : filtres.take(6) )
               ListTile(
                 title: Text(ville),
@@ -71,11 +73,13 @@ class _SideMenuState extends State<SideMenu> {
                   tooltip: 'Retirer',
                   onPressed: () => context.read<DonneesFavoris>().mettreAjour(ville),
                 ),
+                //activer la recherche du favoris
                 onTap: () {
                   Scaffold.of(context).closeDrawer();
                   context.read<DonneesRecherche>().rechercher(ville);
                 },
               ),
+              //affichage du nombre de favoris restants
               if(favoris.length > 6)
                 Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 4),

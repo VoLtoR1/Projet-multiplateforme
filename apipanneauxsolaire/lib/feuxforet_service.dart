@@ -2,9 +2,10 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:apipanneauxsolaire/models/feuxforet_data.dart';
-
+//mémoire de la cache
 final Map<String, List<Feuxforet>> _cache = {};
 
+//trouver la clé de la mémoir cache
 String _cacheKey(double lat, double long, double rayonKm, String source,
         DateTime debut, DateTime fin) =>
     '${lat.toStringAsFixed(3)}_${long.toStringAsFixed(3)}_${rayonKm.round()}'
@@ -12,6 +13,7 @@ String _cacheKey(double lat, double long, double rayonKm, String source,
     '_${debut.toIso8601String().substring(0, 10)}'
     '_${fin.toIso8601String().substring(0, 10)}';
 
+//récuperation de la requête pour les feux de forets
 Future<List<Feuxforet>> fetchFeuxforet(String ville, DateTime debut, DateTime fin, double lat, double long, { double rayonKm = 50, String source = 'VIIRS_SNPP_SP', http.Client? client,}) async {
   final key = _cacheKey(lat, long, rayonKm, source, debut, fin);
   final enCache = _cache[key];

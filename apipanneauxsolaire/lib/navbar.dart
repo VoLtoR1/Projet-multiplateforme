@@ -13,8 +13,9 @@ class NavigationPrincipale extends StatefulWidget {
 }
 
 class _NavigationPrincipaleState extends State<NavigationPrincipale> {
+  //indice de l'écran actuel
   int _index = 0;
-
+  //liste des écrans
   final _ecrans = const [
     RechauffementScreen(),
     SolarScreen(),
@@ -28,6 +29,7 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
       body: Stack(
         children: [
           for (var i = 0; i < _ecrans.length; i++)
+          //animation de tansition
             AnimatedSlide(
               offset: _index == i ? Offset.zero : const Offset(0, 0.02),
               duration: const Duration(milliseconds: 450),
@@ -65,7 +67,7 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
           NavigationDestination(
             icon: Icon(Icons.local_fire_department_outlined),
             selectedIcon: Icon(Icons.local_fire_department_rounded),
-            label: 'feu',
+            label: 'Feux',
           ),
         ],
       ),

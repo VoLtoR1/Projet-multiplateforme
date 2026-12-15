@@ -35,7 +35,7 @@ class Feuxforet {
   factory Feuxforet.fromCsv(List<String> colonnes, String ligne) {
     final v = ligne.split(',');
     String champ(String nom) => v[colonnes.indexOf(nom)];
-
+    //récupere les données du Csv qui sont nécessaires
     return Feuxforet(
       longitude: double.parse(champ('longitude')),
       latitude: double.parse(champ('latitude')),

@@ -11,8 +11,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 Future<void> main() async {
   await dotenv.load();
   final favoris = DonneesFavoris();
+  //charge les favoris
   await favoris.charger();
   runApp(
+    //lancement des providers
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => DonneesRecherche()),
@@ -30,19 +32,23 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      //langue française
       locale: const Locale('fr'),
       supportedLocales: const [Locale('fr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      //homme pour la barre de navigation
       home: const NavigationPrincipale(),
       builder: (context, child) {
         return Overlay(
           initialEntries: [
             OverlayEntry(
               builder: (_) => Scaffold(
-                resizeToAvoidBottomInset: false,   // l'écran du dessous gère déjà le clavier
+                resizeToAvoidBottomInset: false, 
+                //création du menu 
                 drawer: const SideMenu(),
                 body: Column(
                   children: [
+                    //création de la barre de navigation
                     const BarreVille(),
                     Expanded(child: child!),
                   ],

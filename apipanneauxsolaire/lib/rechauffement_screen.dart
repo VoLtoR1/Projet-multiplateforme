@@ -20,6 +20,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    //charge la ville lat long de la nouvelle recherche
     final ville = context.watch<DonneesRecherche>().villeActuel;
     final lat = context.watch<DonneesRecherche>().lat;
     final long = context.watch<DonneesRecherche>().long;
@@ -28,6 +29,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
       final future = fetchRechauffement(ville, lat, long);
       future.then((data) {
         if (!mounted) return;
+        //message de la cache
         if (data.fromCache) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -40,16 +42,17 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
       _rechauffement = future;
     }
   }
-
+  //mode graphique
   Widget _construire_graphique(Map<String, double> anneestemp) {
-    final spots = anneestemp.entries.map((e) => FlSpot(double.parse(e.key), e.value)).toList();
-
-    final mx = spots.map((p) => p.x).reduce((a, b) => a + b) / spots.length;
-    final my = spots.map((p) => p.y).reduce((a, b) => a + b) / spots.length;
-
+    //mise à point des données 
+    final points = anneestemp.entries.map((e) => FlSpot(double.parse(e.key), e.value)).toList();
+    //calcule des moyenne
+    final mx = points.map((p) => p.x).reduce((a, b) => a + b) / points.length;
+    final my = points.map((p) => p.y).reduce((a, b) => a + b) / points.length;
+    //cacule de la pente
     var num_ = 0.0;
     var den = 0.0;
-    for (final p in spots) {
+    for (final p in points) {
       num_ += (p.x - mx) * (p.y - my);
       den += (p.x - mx) * (p.x - mx);
     }
@@ -58,14 +61,15 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
     final parDecennie = pente * 10; // °C par décennie
 
     final tendance = [
-      FlSpot(spots.first.x, pente * spots.first.x + b),
-      FlSpot(spots.last.x, pente * spots.last.x + b),
+      FlSpot(points.first.x, pente * points.first.x + b),
+      FlSpot(points.last.x, pente * points.last.x + b),
     ];
 
     return Padding(
     padding: const EdgeInsets.fromLTRB(8, 24, 24, 12),
     child:Column(
       children: [
+        //légende du graphe
         Text.rich(
           TextSpan(
             children: [
@@ -105,13 +109,15 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
           minY: (anneestemp.values.reduce((a, b) => a < b ? a : b)-0.2).floorToDouble(),
           maxY: (anneestemp.values.reduce((a, b) => a > b ? a : b)+0.2).ceilToDouble(),
           lineBarsData: [
+            //tacer de la courbe bleu
             LineChartBarData(
-              spots: spots,
+              spots: points,
               isCurved: true,
               barWidth: 2,
               color: Colors.blue,
               dotData: FlDotData(show: false),
             ),
+            //tacer de la courbe rouge
             LineChartBarData(
               spots: tendance,
               isCurved: false,
@@ -139,7 +145,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
                 showTitles: true,
                 reservedSize: 40,
                 getTitlesWidget: (value, meta) {
-                  return Text('${value.toStringAsFixed(1)} °C', style: const TextStyle(fontSize: 10));
+                  return Text('${value.toStringAsFixed(2)} °C', style: const TextStyle(fontSize: 10));
                 },
               ),
             ),
@@ -162,6 +168,7 @@ class _RechauffementScreenState extends State<RechauffementScreen> {
   }
 
   Widget _construire_cartes(Map<String, double> anneestemp) {
+    //calcule des moyenne des 10 première et 10 dernière années
     final temp_10_premiere = anneestemp.values.take(10).fold<double>(0, (a, b) => a + b)/10;
     final temp_10_derniere = anneestemp.values.toList().reversed.take(10).fold<double>(0, (a, b) => a + b)/10;
     final ecart = temp_10_derniere - temp_10_premiere;

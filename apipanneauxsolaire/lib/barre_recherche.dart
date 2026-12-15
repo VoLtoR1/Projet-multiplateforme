@@ -25,7 +25,9 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();  
+    //load la nouvelle recherche
     _donnees = context.read<DonneesRecherche>();
+    //charger le favoris
     _donnees.addListener(_synchroniser);  
     final villes = context.read<DonneesFavoris>().villes;
     if (villes.isNotEmpty) {
@@ -43,6 +45,7 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
     super.dispose();
   }
 
+  //faire la recherche du favoris
   Future<void> _synchroniser() async {
     final ville = _donnees.villeActuel;
     if (ville.isEmpty ||ville.toLowerCase() == _controller.text.trim().toLowerCase()) {
@@ -59,11 +62,13 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
     }
   }
 
+  //messsage de permission de la géolocalisation
   void _message(String texte) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
   }
 
+  //demande la permition plus recherche si posible de la géolocalisation
   Future<void> _maPosition() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
@@ -105,12 +110,13 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
     }
   }
 
-
+  //zoom pour la carte
   void _zoomer(double delta) {
     final camera = _controllerMap.camera;
     _controllerMap.move(camera.center, (camera.zoom + delta).clamp(2.0, 19.0));
   }
 
+  //recherche du lieu via le nom de la ville
   Future<void> _valider(String texte) async {
     final ville = texte.trim();
     if (ville.isEmpty) return;
@@ -128,7 +134,7 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
       debugPrint('Erreur : $e');
     }
   }
-
+  //barre de recherche réduite
   Widget _versionReduite(){
     return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -146,7 +152,7 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
       ],
       );
     }
-
+  //barre de recherche ouverte
   Widget _versionComplete(){
     return Material(
       color: Theme.of(context).colorScheme.primaryContainer,
@@ -175,6 +181,7 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
                             : null,
                       ),
                     ),
+                    //mise à jour favoris
                     onPressed: _controller.text.trim()==""
                       ? null
                       :(){ 
@@ -213,6 +220,7 @@ class _BarreVilleState extends State<BarreVille> with SingleTickerProviderStateM
                       options: MapOptions(
                         initialCenter: LatLng(47.845665, 1.939773),
                         initialZoom: 15,
+                        //recherche en via la carte
                         onLongPress: (tapPosition, point) async {
                           try {
                             final lieu = await rechercherCoordonnees(point);
